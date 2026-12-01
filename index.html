@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mustafa Majeed | Senior Electronics & Software Engineer</title>
+    <meta name="description" content="Mustafa Majeed - Senior Electronics & Software Engineer with 13+ years of experience in embedded systems, VR, and game development.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0f1e;
+            --bg-surface: #111827;
+            --bg-card: #161e2e;
+            --primary: #3b82f6;
+            --primary-light: #60a5fa;
+            --primary-glow: rgba(59, 130, 246, 0.3);
+            --accent: #60a5fa;
+            --text: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border: #1e293b;
+            --border-hover: #3b82f6;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ===== شبكة خلفية ===== */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.06;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* ===== مؤشر ماوس ===== */
+        .cursor {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary-light);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+        .cursor-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px var(--primary-light);
+        }
+
+        /* ===== التنقل ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0 20px;
+            transition: all 0.3s;
+            background: transparent;
+        }
+        nav.scrolled {
+            background: rgba(10, 15, 30, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+        }
+        .nav-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+        .logo {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            color: var(--primary-light);
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 28px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.88rem;
+            transition: color 0.2s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+            border-radius: 1px;
+        }
+        .nav-links a:hover {
+            color: #fff;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+        }
+        .hamburger span {
+            width: 26px;
+            height: 2px;
+            background: #fff;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 64px;
+            right: 0;
+            width: 100%;
+            background: rgba(17, 24, 39, 0.98);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 99;
+            padding: 20px;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mobile-menu.active {
+            display: flex;
+        }
+        .mobile-menu a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ===== الأقسام ===== */
+        section {
+            padding: 70px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== هيرو ===== */
+        .hero {
+            text-align: center;
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+        .hero-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 40px var(--primary-glow);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        .hero-img:hover {
+            transform: scale(1.05);
+        }
+        .hero h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+        .hero .title {
+            font-size: 1.1rem;
+            color: var(--primary-light);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .hero .location {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+        .hero .summary {
+            max-width: 650px;
+            margin: 0 auto 20px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        /* ===== إحصائيات ===== */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 25px 0 10px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ===== أزرار ===== */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-decoration: none;
+            transition: all 0.25s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--primary-glow);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-light);
+            border-color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+        }
+
+        /* ===== عناوين ===== */
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 36px;
+            position: relative;
+        }
+        .section-title span {
+            color: var(--primary-light);
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+            margin: 10px auto 0;
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* ===== بطاقات ===== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.35s ease;
+            opacity: 0;
+            transform: translateY(25px);
+        }
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-hover);
+            transform: translateY(-3px);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .card-role {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #fff;
+        }
+        .card-company {
+            font-weight: 600;
+            color: var(--primary-light);
+            font-size: 0.9rem;
+        }
+        .card-date {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary-light);
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+
+        /* ===== مشاريع ===== */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 18px;
+            text-align: center;
+            transition: all 0.35s ease;
+            opacity: 0;
+            transform: translateY(25px);
+        }
+        .project-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .project-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-hover);
+            transform: translateY(-4px);
+        }
+        .project-icon {
+            font-size: 2.2rem;
+            color: var(--primary-light);
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+        .project-card:hover .project-icon {
+            transform: scale(1.2);
+        }
+        .project-name {
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .project-desc {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin-bottom: 4px;
+        }
+        .project-year {
+            color: var(--primary-light);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        /* ===== مهارات ===== */
+        .skill-item {
+            margin-bottom: 16px;
+        }
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+        .skill-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            width: 0;
+            transition: width 1.2s ease;
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        .tag {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s;
+        }
+        .tag:hover {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* ===== واتساب ===== */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            width: 54px;
+            height: 54px;
+            background: #25d366;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 90;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: wa-pulse 2.5s infinite;
+        }
+        @keyframes wa-pulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4); }
+            50% { box-shadow: 0 4px 35px rgba(37, 211, 102, 0.7); }
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+        }
+
+        /* ===== العودة للأعلى ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 44px;
+            height: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-light);
+            cursor: pointer;
+            z-index: 90;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .back-to-top:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        /* ===== فوتر ===== */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            background: var(--bg-surface);
+        }
+
+        /* ===== تجاوب ===== */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            section { padding: 50px 16px; }
+            .hero { padding-top: 90px; }
+            .hero h1 { font-size: 1.8rem; }
+            .btn { padding: 8px 16px; font-size: 0.8rem; }
+            .projects-grid { grid-template-columns: 1fr 1fr; }
+            .stats-row { gap: 20px; }
+            .stat-number { font-size: 1.6rem; }
+            .cursor, .cursor-dot { display: none; }
+        }
+        @media (max-width: 480px) {
+            .projects-grid { grid-template-columns: 1fr; }
+            .btn-row { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- تنقل -->
+    <nav id="navbar">
+        <div class="nav-inner">
+            <a href="#" class="logo">Mustafa<span>Majeed</span></a>
+            <ul class="nav-links">
+                <li><a href="#experience">الخبرات</a></li>
+                <li><a href="#projects">المشاريع</a></li>
+                <li><a href="#skills">المهارات</a></li>
+                <li><a href="#education">التعليم</a></li>
+                <li><a href="#contact">التواصل</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#experience">الخبرات</a>
+        <a href="#projects">المشاريع</a>
+        <a href="#skills">المهارات</a>
+        <a href="#education">التعليم</a>
+        <a href="#contact">التواصل</a>
+    </div>
+
+    <!-- هيرو -->
+    <section class="hero">
+        <img src="mustafa.jpg" alt="Mustafa Majeed" class="hero-img" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div style=\'width:140px;height:140px;border-radius:50%;background:rgba(59,130,246,0.15);display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:800;color:var(--primary-light);margin:0 auto 20px;border:3px solid var(--primary);\'>MM</div>');">
+        <h1>Mustafa Majeed</h1>
+        <p class="title">Senior Electronics & Software Engineer</p>
+        <p class="location"><i class="fas fa-map-marker-alt"></i> Baghdad, Iraq</p>
+
+        <div class="stats-row">
+            <div class="stat-item"><div class="stat-number" data-count="13">0</div><div class="stat-label">سنوات الخبرة</div></div>
+            <div class="stat-item"><div class="stat-number" data-count="50">0</div><div class="stat-label">مشروع مكتمل</div></div>
+            <div class="stat-item"><div class="stat-number" data-count="15">0</div><div class="stat-label">شهادة احترافية</div></div>
+            <div class="stat-item"><div class="stat-number" data-count="4">0</div><div class="stat-label">ألعاب منشورة</div></div>
+        </div>
+
+        <p class="summary">
+            مهندس إلكترونيات وبرمجيات مبتكر مع أكثر من 13 عاماً من الخبرة في تصميم الإلكترونيات، الأنظمة المدمجة، وتطوير البرمجيات. متخصص في تقديم حلول عالية الأداء من الفكرة إلى الإنتاج.
+        </p>
+        <div class="btn-row">
+            <a href="mailto:mustafamajeedabdalridha@gmail.com" class="btn btn-primary"><i class="fas fa-envelope"></i> Email</a>
+            <a href="tel:+96407711618255" class="btn btn-outline"><i class="fas fa-phone"></i> Call</a>
+            <a href="https://youtube.com/@studios_cube?si=a6G17VG1HVF9Crmt" target="_blank" class="btn btn-outline"><i class="fab fa-youtube"></i> YouTube</a>
+            <a href="#" class="btn btn-primary" style="background:#1e3a5f;"><i class="fas fa-download"></i> Download CV</a>
+        </div>
+    </section>
+
+    <!-- خبرات -->
+    <section id="experience">
+        <h2 class="section-title"><span>الخبرات</span> المهنية</h2>
+        <div class="card"><div class="card-header"><div><div class="card-role">Graphic Designer, 3D Animator & Data Analyst</div><div class="card-company">URUK Advertising & Commercial</div></div><span class="card-date">2022 – 2025</span></div><p class="card-desc">مصمم متعاقد لإنتاج الرسوم التجارية، الرسوم المتحركة، تصميم العلامات التجارية، وتحليل البيانات.</p></div>
+        <div class="card"><div class="card-header"><div><div class="card-role">Director & IT Department Manager</div><div class="card-company">Al-Andalus Insurance Company</div></div><span class="card-date">2022 – 2023</span></div><p class="card-desc">إدارة قسم تكنولوجيا المعلومات، الإشراف على أنظمة البرمجيات، وقيادة العمليات التقنية.</p></div>
+        <div class="card"><div class="card-header"><div><div class="card-role">Computer Lab Instructor</div><div class="card-company">Al Mansour University College</div></div><span class="card-date">2017 – 2021</span></div><p class="card-desc">تدريس مختبرات الحاسوب والإشراف على دورات البرمجة والشبكات.</p></div>
+        <div class="card"><div class="card-header"><div><div class="card-role">IT Technical Support</div><div class="card-company">Al Khadim University College</div></div><span class="card-date">2016 – 2017</span></div><p class="card-desc">تقديم الدعم الفني للأجهزة والبرمجيات والشبكات.</p></div>
+        <div class="card"><div class="card-header"><div><div class="card-role">Programmer & Level Designer</div><div class="card-company">Bandai Namco</div></div><span class="card-date">2013 – 2014</span></div><p class="card-desc">العمل على البرمجة وتصميم مراحل الألعاب.</p></div>
+    </section>
+
+    <!-- مشاريع -->
+    <section id="projects">
+        <h2 class="section-title"><span>أبرز</span> المشاريع</h2>
+        <div class="projects-grid">
+            <div class="project-card"><div class="project-icon"><i class="fas fa-fingerprint"></i></div><div class="project-name">Cube Attendance</div><div class="project-desc">نظام حضور ذكي</div><div class="project-year">2024</div></div>
+            <div class="project-card"><div class="project-icon"><i class="fas fa-print"></i></div><div class="project-name">Eithion Pro</div><div class="project-desc">جهاز طباعة فحص آمن</div><div class="project-year">2026</div></div>
+            <div class="project-card"><div class="project-icon"><i class="fas fa-vr-cardboard"></i></div><div class="project-name">VR Experience</div><div class="project-desc">نظام واقع افتراضي تفاعلي</div><div class="project-year">2025</div></div>
+            <div class="project-card"><div class="project-icon"><i class="fas fa-gamepad"></i></div><div class="project-name">Elyctro</div><div class="project-desc">لعبة منصات ثلاثية الأبعاد</div><div class="project-year">قادمة</div></div>
+        </div>
+        <div style="text-align:center;margin-top:20px;">
+            <a href="https://youtube.com/@studios_cube?si=a6G17VG1HVF9Crmt" target="_blank" class="btn btn-outline"><i class="fab fa-youtube"></i> شاهد جميع المشاريع</a>
+        </div>
+    </section>
+
+    <!-- مهارات -->
+    <section id="skills">
+        <h2 class="section-title"><span>المهارات</span> التقنية</h2>
+        <div class="skill-item"><div class="skill-header"><span>Embedded Systems</span><span>95%</span></div><div class="skill-bar"><div class="skill-fill" data-width="95"></div></div></div>
+        <div class="skill-item"><div class="skill-header"><span>Electronics Design</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" data-width="90"></div></div></div>
+        <div class="skill-item"><div class="skill-header"><span>PCB Design</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+        <div class="skill-item"><div class="skill-header"><span>Unreal Engine / VR</span><span>80%</span></div><div class="skill-bar"><div class="skill-fill" data-width="80"></div></div></div>
+        <div class="skill-item"><div class="skill-header"><span>3D Animation</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+        <div class="skill-item"><div class="skill-header"><span>Adobe Suite</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" data-width="90"></div></div></div>
+        <div class="tag-cloud">
+            <span class="tag">C++</span><span class="tag">C#</span><span class="tag">Python</span><span class="tag">HTML5/CSS3</span><span class="tag">JavaScript</span><span class="tag">SQL</span><span class="tag">MATLAB</span><span class="tag">Unreal Engine</span><span class="tag">AutoCAD</span><span class="tag">Maya</span><span class="tag">Blender</span><span class="tag">WordPress</span><span class="tag">GIS</span><span class="tag">SEO</span>
+        </div>
+    </section>
+
+    <!-- تعليم -->
+    <section id="education">
+        <h2 class="section-title"><span>التعليم</span> والشهادات</h2>
+        <div class="card"><div class="card-role">بكالوريوس هندسة اتصالات الحاسوب</div><div class="card-company">كلية المنصور الجامعة - العراق</div><span class="card-date">2017</span></div>
+        <div class="card"><div class="card-role">Graphic Design Specialist</div><div class="card-company">AIT - Sydney, Australia</div><span class="card-date">2023</span></div>
+        <div class="card"><div class="card-role">Virtual Reality (VR) Expert</div><div class="card-company">Global Tech Council - USA</div><span class="card-date">2022</span></div>
+        <div class="card"><div class="card-role">Autodesk AutoCAD & AC Electrical</div><div class="card-company">AIT - Sydney</div><span class="card-date">2018</span></div>
+        <div class="card"><div class="card-role">CCNA Routing & Switching</div><div class="card-company">Cisco Networking Academy</div><span class="card-date">2016</span></div>
+        <div class="card"><div class="card-role">IT Essentials</div><div class="card-company">Cisco Networking Academy</div><span class="card-date">2014</span></div>
+    </section>
+
+    <!-- تواصل -->
+    <section id="contact" style="text-align:center;">
+        <h2 class="section-title"><span>تواصل</span> معي</h2>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">مهتم بالتعاون أو لديك استفسار؟ لا تتردد في التواصل.</p>
+        <div class="btn-row" style="justify-content:center;">
+            <a href="mailto:mustafamajeedabdalridha@gmail.com" class="btn btn-primary"><i class="fas fa-envelope"></i> Email</a>
+            <a href="tel:+96407711618255" class="btn btn-outline"><i class="fas fa-phone"></i> Call</a>
+            <a href="https://youtube.com/@studios_cube?si=a6G17VG1HVF9Crmt" target="_blank" class="btn btn-outline"><i class="fab fa-youtube"></i> YouTube</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 Mustafa Majeed Abdulridha. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <!-- واتساب -->
+    <a href="https://wa.me/9647711618255" target="_blank" class="whatsapp-float" title="تواصل عبر واتساب">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- العودة للأعلى -->
+    <div class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></div>
+
+    <script>
+        // مؤشر ماوس
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursorDot');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+        });
+        document.querySelectorAll('a, button, .card, .project-card, .tag').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.width = '44px';
+                cursor.style.height = '44px';
+                cursor.style.borderColor = '#60a5fa';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.width = '24px';
+                cursor.style.height = '24px';
+                cursor.style.borderColor = '#60a5fa';
+            });
+        });
+
+        // نافبار سكرول
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 500);
+        });
+
+        // قائمة جوال
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        hamburger.addEventListener('click', () => mobileMenu.classList.toggle('active'));
+        mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.remove('active')));
+
+        // ظهور العناصر + مهارات
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    if (entry.target.classList.contains('skill-fill')) {
+                        entry.target.style.width = entry.target.dataset.width + '%';
+                    }
+                }
+            });
+        }, { threshold: 0.2 });
+        document.querySelectorAll('.card, .project-card').forEach(el => observer.observe(el));
+        document.querySelectorAll('.skill-fill').forEach(el => observer.observe(el));
+
+        // عداد إحصائيات
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.dataset.count);
+                    let current = 0;
+                    const increment = target / 40;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            el.textContent = target + '+';
+                            clearInterval(timer);
+                        } else {
+                            el.textContent = Math.floor(current) + '+';
+                        }
+                    }, 30);
+                    statObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.stat-number').forEach(el => statObserver.observe(el));
+
+        // العودة للأعلى
+        document.getElementById('backToTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
